@@ -26,7 +26,9 @@ usage = 'arg "[log_level]" default="trace"'
 run = 'sudo RUST_LOG={{usage.log_level}} ./target/debug/kb-mod-monitor --dev'
 
 [tasks.release]
-run = 'cargo build --release'
+usage = 'flag "--version <version>" required=#true help="Release version in MAJOR.MINOR.PATCH format"'
+tools = { "cargo:cargo-deb" = "latest" }
+run = 'cargo deb --deb-version "{{usage.version}}"'
 
 [tasks."cargo:outdated"]
 hide = true

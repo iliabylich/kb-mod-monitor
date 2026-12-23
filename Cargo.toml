@@ -13,3 +13,24 @@ log = "0.4"
 rustix = { version = "1.1", features = ["fs", "event", "net"] }
 xkbcommon = { version = "0.9", features = ["wayland"] }
 pollsendd = { version = "0.4.0" }
+
+[package.metadata.deb]
+maintainer = "Ilya Bylich"
+extended-description = ""
+assets = [
+    [
+        "target/release/kb-mod-monitor",
+        "usr/bin/kb-mod-monitor",
+        "755",
+    ],
+    [
+        "systemd/kb-mod-monitor.service",
+        "usr/lib/systemd/system/kb-mod-monitor.service",
+        "644",
+    ],
+    [
+        "systemd/kb-mod-monitor.socket",
+        "usr/lib/systemd/system/kb-mod-monitor.socket",
+        "644",
+    ],
+]
