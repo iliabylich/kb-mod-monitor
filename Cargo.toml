@@ -17,20 +17,5 @@ pollsendd = { version = "0.4.0" }
 [package.metadata.deb]
 maintainer = "Ilya Bylich"
 extended-description = ""
-assets = [
-    [
-        "target/release/kb-mod-monitor",
-        "usr/bin/kb-mod-monitor",
-        "755",
-    ],
-    [
-        "systemd/kb-mod-monitor.service",
-        "usr/lib/systemd/system/kb-mod-monitor.service",
-        "644",
-    ],
-    [
-        "systemd/kb-mod-monitor.socket",
-        "usr/lib/systemd/system/kb-mod-monitor.socket",
-        "644",
-    ],
-]
+maintainer-scripts = "systemd/"
+systemd-units = { enable = true, start = true, restart-after-upgrade = true }
