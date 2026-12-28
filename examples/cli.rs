@@ -25,6 +25,9 @@ fn main() -> Result<()> {
     loop {
         let mut buf = [0; 2];
         let len = rustix::io::read(&fd, &mut buf)?;
+        if len == 0 {
+            return Ok(());
+        }
         let buf = &buf[..len];
 
         for byte in buf {
