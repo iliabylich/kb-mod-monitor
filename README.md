@@ -7,7 +7,7 @@ Clients can connect to `/run/kb-mod-monitor-systemd.sock` (or `./kb-mod-monitor-
 - `2`: Num Lock deactivated
 - `3`: Num Lock activated
 
-New clients DON'T receive current state after connecting, but if you send a single byte the daemon will write both current Caps Lock and Num Lock state as events (i.e. then you can expect two bytes to be sent back).
+New clients receive both current Caps Lock and Num Lock state as events right after connecting (i.e. you can expect two bytes to be sent). Anything that clients send is ignored.
 
 ## systemd socket activation
 
