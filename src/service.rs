@@ -32,10 +32,11 @@ impl Service<1> for KbModService {
             self.devices = devices;
             self.kb_state = kb_state;
         } else if self.devices.contains(fd) {
-            let diff = self.devices.drain(fd);
-            if let Some(diff_to_send) = self.kb_state.apply(diff) {
-                log::trace!("Diff: {diff_to_send:?}");
-                let buf = diff_to_send.serialize();
+            let old = self.kb_state;
+            self.devices.drain(fd, &mut self.kb_state);
+            let buf = self.kb_state.changes_since(old);
+            if !buf.is_empty() {
+                log::trace!("State: {old:?} -> {:?}", self.kb_state);
                 (broadcast)(&buf);
             }
         }
@@ -57,7 +58,7 @@ impl Service<1> for KbModService {
     }
 
     fn on_client_connected(&mut self, mut write: impl FnMut(Vec<u8>)) -> Result<(), Self::Error> {
-        let buf = self.kb_state.as_diff().serialize();
+        let buf = self.kb_state.serialize();
         (write)(buf);
         Ok(())
     }

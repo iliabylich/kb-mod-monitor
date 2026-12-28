@@ -1,6 +1,5 @@
 use crate::key::Key;
 use anyhow::{Context, Result};
-use diff::KeyboardStateDiff;
 use evdev::{EventType, InputEvent, LedCode};
 pub use state::KeyboardState;
 use std::{
@@ -9,7 +8,6 @@ use std::{
     path::PathBuf,
 };
 
-pub mod diff;
 pub mod state;
 
 pub struct Keyboard {
@@ -40,9 +38,7 @@ impl Keyboard {
         }
     }
 
-    pub(crate) fn drain(&mut self) -> Result<KeyboardStateDiff> {
-        let mut diff = KeyboardStateDiff::empty();
-
+    pub(crate) fn drain(&mut self, state: &mut KeyboardState) -> Result<()> {
         while let Some(events) = self.fetch_events()? {
             for event in events {
                 if event.event_type() != EventType::LED {
@@ -55,11 +51,11 @@ impl Keyboard {
 
                 let is_on = event.value() != 0;
                 log::info!("{key:?} LED on {:?}: {is_on}", self.name);
-                diff.set(key, Some(is_on));
+                state.set(key, is_on);
             }
         }
 
-        Ok(diff)
+        Ok(())
     }
 
     pub(crate) fn led_based_state(&self) -> KeyboardState {

@@ -1,4 +1,4 @@
-use crate::keyboard::{Keyboard, diff::KeyboardStateDiff, state::KeyboardState};
+use crate::keyboard::{Keyboard, KeyboardState};
 use anyhow::Result;
 use evdev::KeyCode;
 use rustix::event::{PollFd, PollFlags};
@@ -54,18 +54,14 @@ impl AllDevices {
         self.fd_to_keyboard.contains_key(&fd)
     }
 
-    pub(crate) fn drain(&mut self, fd: i32) -> KeyboardStateDiff {
+    pub(crate) fn drain(&mut self, fd: i32, state: &mut KeyboardState) {
         let Some(keyboard) = self.fd_to_keyboard.get_mut(&fd) else {
-            return KeyboardStateDiff::empty();
+            return;
         };
 
-        match keyboard.drain() {
-            Ok(diff) => diff,
-            Err(err) => {
-                log::error!("{err:?}");
-                self.remove(fd);
-                KeyboardStateDiff::empty()
-            }
+        if let Err(err) = keyboard.drain(state) {
+            log::error!("{err:?}");
+            self.remove(fd);
         }
     }
 }

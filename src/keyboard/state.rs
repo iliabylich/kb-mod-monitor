@@ -1,4 +1,4 @@
-use crate::{key::Key, keyboard::KeyboardStateDiff};
+use crate::key::Key;
 
 #[derive(Debug, Clone, Copy)]
 pub struct KeyboardState {
@@ -14,13 +14,6 @@ impl KeyboardState {
         }
     }
 
-    pub(crate) const fn as_diff(self) -> KeyboardStateDiff {
-        let mut diff = KeyboardStateDiff::empty();
-        diff.set(Key::CapsLock, Some(self.caps_lock));
-        diff.set(Key::NumLock, Some(self.num_lock));
-        diff
-    }
-
     pub(crate) const fn set(&mut self, key: Key, value: bool) {
         match key {
             Key::CapsLock => self.caps_lock = value,
@@ -28,23 +21,27 @@ impl KeyboardState {
         }
     }
 
-    pub(crate) const fn apply(&mut self, diff: KeyboardStateDiff) -> Option<KeyboardStateDiff> {
-        let mut out = KeyboardStateDiff::empty();
+    pub(crate) fn serialize(self) -> Vec<u8> {
+        vec![self.caps_lock_byte(), self.num_lock_byte()]
+    }
 
-        if let Some(caps_lock) = diff.get(Key::CapsLock)
-            && self.caps_lock != caps_lock
-        {
-            self.caps_lock = caps_lock;
-            out.set(Key::CapsLock, Some(caps_lock));
+    pub(crate) fn changes_since(self, old: Self) -> Vec<u8> {
+        let mut buf = vec![];
+        if self.caps_lock != old.caps_lock {
+            buf.push(self.caps_lock_byte());
         }
-        if let Some(num_lock) = diff.get(Key::NumLock)
-            && self.num_lock != num_lock
-        {
-            self.num_lock = num_lock;
-            out.set(Key::NumLock, Some(num_lock));
+        if self.num_lock != old.num_lock {
+            buf.push(self.num_lock_byte());
         }
+        buf
+    }
 
-        if out.is_empty() { None } else { Some(out) }
+    const fn caps_lock_byte(self) -> u8 {
+        if self.caps_lock { b'1' } else { b'0' }
+    }
+
+    const fn num_lock_byte(self) -> u8 {
+        if self.num_lock { b'3' } else { b'2' }
     }
 
     pub(crate) const fn or(self, other: Self) -> Self {
