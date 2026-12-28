@@ -13,7 +13,7 @@ const USAGE: &str = "
 Usage: kb-mod-monitor [--systemd|--dev]
 
 --systemd: runs daemon under systemd and expects it to pass a socket via sd_listen_fds()
-    --dev: starts listening on /run/kb-mod-monitor-dev.sock
+    --dev: starts listening on ./kb-mod-monitor-dev.sock
 ";
 fn print_usage_and_exit() -> ! {
     eprintln!("{USAGE}");
