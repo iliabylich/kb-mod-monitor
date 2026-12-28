@@ -47,6 +47,12 @@ impl Service<1> for KbModService {
     }
 
     fn on_poll_error(&mut self, fd: i32, revents: PollFlags) -> Result<(), Self::Error> {
+        if self.devices.contains(fd) {
+            log::info!("Keyboard (fd={fd}) is gone: got revents {revents:?}, removing it");
+            self.devices.remove(fd);
+            return Ok(());
+        }
+
         Err(anyhow::anyhow!("KbMod poll error: got revents {revents:?} for FD {fd}").into())
     }
 

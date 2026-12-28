@@ -67,12 +67,12 @@ impl Keyboard {
                 match event.value() {
                     0 => {
                         // release
-                        log::trace!("{key:?} released on {:?}", self.name);
+                        log::info!("{key:?} released on {:?}", self.name);
                         diff.set(key, Some((self.xkb_callback)(key, Dir::Up)));
                     }
                     1 => {
                         // press
-                        log::trace!("{key:?} pressed on {:?}", self.name);
+                        log::info!("{key:?} pressed on {:?}", self.name);
                         diff.set(key, Some((self.xkb_callback)(key, Dir::Down)));
                     }
                     _ => {}
