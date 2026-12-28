@@ -21,7 +21,6 @@ mod inotify;
 mod key;
 mod keyboard;
 mod service;
-mod xkb_state;
 
 use args::{Args, RunMode};
 use service::KbModService;

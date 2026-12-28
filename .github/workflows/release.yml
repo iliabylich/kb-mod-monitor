@@ -40,7 +40,6 @@ jobs:
         with:
           version: ${{ inputs.version }}
 
-      - run: sudo apt update && sudo apt install libxkbcommon-dev
       - uses: jdx/mise-action@v5
         with:
           cache: false

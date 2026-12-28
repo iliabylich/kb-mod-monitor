@@ -1,7 +1,4 @@
-use crate::{
-    keyboard::{Keyboard, diff::KeyboardStateDiff, state::KeyboardState},
-    xkb_state::XkbState,
-};
+use crate::keyboard::{Keyboard, diff::KeyboardStateDiff, state::KeyboardState};
 use anyhow::Result;
 use evdev::KeyCode;
 use rustix::event::{PollFd, PollFlags};
@@ -13,9 +10,6 @@ pub struct AllDevices {
 
 impl AllDevices {
     pub(crate) fn new() -> Result<(Self, KeyboardState)> {
-        let xkb_state = XkbState::new()?;
-        let xkb_callback = xkb_state.callback();
-
         let mut fd_to_keyboard = HashMap::new();
         let mut kb_state = KeyboardState::empty();
         for (path, dev) in evdev::enumerate() {
@@ -34,14 +28,14 @@ impl AllDevices {
                 continue;
             }
 
-            let keyboard = Keyboard::new(path, dev, xkb_callback.clone())?;
+            let keyboard = Keyboard::new(path, dev)?;
 
             log::info!("Found {keyboard:?} (fd={})", keyboard.as_raw_fd());
             let led_state = keyboard.led_based_state();
             kb_state = kb_state.or(led_state);
             fd_to_keyboard.insert(keyboard.as_raw_fd(), keyboard);
         }
-        xkb_state.set_initial_state(kb_state);
+        log::trace!("Initial keyboard state: {kb_state:?}");
 
         Ok((Self { fd_to_keyboard }, kb_state))
     }

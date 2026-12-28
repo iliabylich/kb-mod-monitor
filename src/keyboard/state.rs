@@ -21,13 +21,6 @@ impl KeyboardState {
         diff
     }
 
-    pub(crate) const fn get(self, key: Key) -> bool {
-        match key {
-            Key::CapsLock => self.caps_lock,
-            Key::NumLock => self.num_lock,
-        }
-    }
-
     pub(crate) const fn set(&mut self, key: Key, value: bool) {
         match key {
             Key::CapsLock => self.caps_lock = value,

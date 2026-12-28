@@ -1,4 +1,4 @@
-use crate::{key::Key, xkb_state::Dir};
+use crate::key::Key;
 use anyhow::{Context, Result};
 use diff::KeyboardStateDiff;
 use evdev::{EventType, InputEvent, LedCode};
@@ -7,7 +7,6 @@ use std::{
     io::ErrorKind,
     os::fd::{AsFd, AsRawFd},
     path::PathBuf,
-    rc::Rc,
 };
 
 pub mod diff;
@@ -17,15 +16,10 @@ pub struct Keyboard {
     name: String,
     dev: evdev::Device,
     path: PathBuf,
-    xkb_callback: Rc<dyn Fn(Key, Dir) -> bool>,
 }
 
 impl Keyboard {
-    pub(crate) fn new(
-        path: PathBuf,
-        dev: evdev::Device,
-        xkb_callback: Rc<dyn Fn(Key, Dir) -> bool>,
-    ) -> Result<Self> {
+    pub(crate) fn new(path: PathBuf, dev: evdev::Device) -> Result<Self> {
         let name = dev.name().unwrap_or("<unnamed>").to_string();
 
         dev.set_nonblocking(true).with_context(|| {
@@ -35,12 +29,7 @@ impl Keyboard {
             )
         })?;
 
-        Ok(Self {
-            name,
-            dev,
-            path,
-            xkb_callback,
-        })
+        Ok(Self { name, dev, path })
     }
 
     fn fetch_events(&mut self) -> Result<Option<Vec<InputEvent>>> {
@@ -56,27 +45,17 @@ impl Keyboard {
 
         while let Some(events) = self.fetch_events()? {
             for event in events {
-                if event.event_type() != EventType::KEY {
+                if event.event_type() != EventType::LED {
                     continue;
                 }
 
-                let Some(key) = Key::from_evdev_keycode(event.code()) else {
+                let Some(key) = Key::from_evdev_led(event.code()) else {
                     continue;
                 };
 
-                match event.value() {
-                    0 => {
-                        // release
-                        log::info!("{key:?} released on {:?}", self.name);
-                        diff.set(key, Some((self.xkb_callback)(key, Dir::Up)));
-                    }
-                    1 => {
-                        // press
-                        log::info!("{key:?} pressed on {:?}", self.name);
-                        diff.set(key, Some((self.xkb_callback)(key, Dir::Down)));
-                    }
-                    _ => {}
-                }
+                let is_on = event.value() != 0;
+                log::info!("{key:?} LED on {:?}: {is_on}", self.name);
+                diff.set(key, Some(is_on));
             }
         }
 
